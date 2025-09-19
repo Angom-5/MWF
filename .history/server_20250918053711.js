@@ -1,0 +1,88 @@
+//1. DEPENDENCIES
+const express = require("express");
+const path = require("path");
+const mongoose = require("mongoose");
+const passport = require("passport");
+const expressSession = require("express-session");
+const MongoStore = require("connect-mongo");
+//this is what keeps the session for at least 1 day
+const moment = require("moment");
+const methodOverride = require("method-override");
+
+require("dotenv").config();
+const UserModel = require("./models/userModel");
+
+//import route
+// const classRoutes = require("./routes/classRoutes");
+const authRoutes = require("./routes/authRoutes");
+const stockRoute = require("./routes/stockRoute");
+
+//2. INSTANTIATIONS
+const app = express();
+const port = 3000;
+
+//3. CONFIGURATIONS
+//this looks at your location and gives the date and time accordingly
+app.locals.moment = moment;
+
+//setting up mongoDB connections
+mongoose.connect(process.env.MONGODB_URL); //It means you're accessing a file called ".env" and it has a variable called "MONGODB_URL"
+
+mongoose.connection
+  .on("open", () => {
+    console.log("Mongoose connection open");
+  })
+  .on("error", (err) => {
+    console.log(`Connection error: ${err.message}`);
+  });
+
+// setting view engine to pug
+app.set("view engine", "pug");
+app.set("views", path.join(__dirname, "views"));
+
+//4. MIDDLEWARE
+//sign-up page thing
+// app.use(express.static('public'));
+
+//sometimes this thing refuses to work so the alternative is
+app.use(express.static(path.join(__dirname, "public")));
+//one of either not both
+
+app.use(express.urlencoded({ extended: true }));
+
+//this is for a session which is the time period a user interacts with the website
+//we need to add a cookie so that the session is enlongate and the server doesn't reload during their interaction
+app.use(
+  expressSession({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    store: MongoStore.create({ mongoUrl: process.env.MONGODB_URL }), //specifying where the cookie will be stored(that's the database)
+    cookie: { maxAge: 24 * 60 * 60 * 1000 }, //this is how lng the cookie should last before it expires(1 day)
+  }) //asin 24-hrs, 60-mins in an hr, 60 secs in a min, 1000 milli secs in one sec
+);
+
+//passport configs
+app.use(passport.initialize()); //initializing passport.js. it has many duties like looks for login attempts
+app.use(passport.session()); //using passport.session..which is an inbuilt function
+
+//aunthentication with passport local strategy
+passport.use(UserModel.createStrategy()); //
+passport.serializeUser(UserModel.serializeUser()); //when login happens it embeds the person into the system during the session(given an id Number)
+passport.deserializeUser(UserModel.deserializeUser()); //when logout occurs the person is disembedded(the number is destroyed)
+
+
+//for overriding post to put
+app.use(methodOverride("_method"));
+
+//using imported routes
+// app.use('/', classRoutes);
+app.use("/", authRoutes);
+app.use("/", stockRoute);
+
+app.use((req, res) => {
+  res.status(404).send("Oops! Route not found.");
+}); // REMEBER THIS IS FOR NON-EXISTANT ROUTES HENCE IT'S THE 2ND LAST
+
+//6.SERVER
+app.listen(port, () => console.log(`listen on port ${port}`));

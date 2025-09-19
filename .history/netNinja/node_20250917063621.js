@@ -1,0 +1,20 @@
+//to run files do it in the terminal by
+//node <filename>  eg
+
+const name = "Mario";
+console.log(name);
+
+//for functions
+const greet = (name1) => {
+    console.log(`Hey ${name1}! So good to see you.`);
+}
+
+greet('Claire');
+greet('Marianna');
+greet("Gabby");
+
+//Global Object
+//In the browser it's window
+//In node it's global
+//It has so many functions, the way to get it is by running 'global' 
+

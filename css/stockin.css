@@ -1,0 +1,36 @@
+#logoImage{
+    justify-content: center;
+
+}
+
+ /* Sidebar styling */
+    #sidebar {
+      position: fixed;
+      top: 0;
+      left: -220px; /* Hidden off-screen */
+      width: 220px;
+      height: 100vh;
+      background: #343a40;
+      transition: left 0.3s ease;
+      padding-top: 60px;
+      z-index: 1000;
+    }
+
+    #sidebar.show {
+      left: 0;
+    }
+
+    #sidebar a {
+      color: #f8f9fa;
+      text-decoration: none;
+    }
+
+    /* Hover zone to trigger sidebar */
+    #hover-zone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 15px;  /* Small invisible strip */
+      height: 100vh;
+      z-index: 999;
+    }
